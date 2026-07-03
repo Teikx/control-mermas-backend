@@ -13,7 +13,13 @@ export class ProductosService {
   ) {}
 
   create(createProductoDto: CreateProductoDto): Promise<Producto> {
-    const newProducto = this.productoRepository.create(createProductoDto);
+    const { alerta_dias_previos, alerta_frecuencia, alerta_al_vencer, ...rest } = createProductoDto;
+    const newProducto = this.productoRepository.create({
+      ...rest,
+      alertaDiasPrevios: alerta_dias_previos,
+      alertaFrecuencia: alerta_frecuencia,
+      alertaAlVencer: alerta_al_vencer,
+    });
     return this.productoRepository.save(newProducto);
   }
 
@@ -33,9 +39,16 @@ export class ProductosService {
     id: number,
     updateProductoDto: UpdateProductoDto,
   ): Promise<Producto> {
+    const { alerta_dias_previos, alerta_frecuencia, alerta_al_vencer, ...rest } = updateProductoDto;
+    
+    const mappedUpdate: any = { ...rest };
+    if (alerta_dias_previos !== undefined) mappedUpdate.alertaDiasPrevios = alerta_dias_previos;
+    if (alerta_frecuencia !== undefined) mappedUpdate.alertaFrecuencia = alerta_frecuencia;
+    if (alerta_al_vencer !== undefined) mappedUpdate.alertaAlVencer = alerta_al_vencer;
+
     const producto = await this.productoRepository.preload({
       id,
-      ...updateProductoDto,
+      ...mappedUpdate,
     });
     if (!producto) {
       throw new NotFoundException(`Producto with ID #${id} not found`);

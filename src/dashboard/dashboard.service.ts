@@ -6,6 +6,7 @@ import {
   LoteEstado,
 } from '../lotes-inventario/entities/lotes-inventario.entity';
 import { RegistroMerma } from '../registro-mermas/entities/registro-merma.entity';
+import { IaService } from './ia.service';
 
 interface RawEvolucion {
   mes_raw: string;
@@ -25,6 +26,7 @@ export class DashboardService {
     private readonly loteRepository: Repository<LoteInventario>,
     @InjectRepository(RegistroMerma)
     private readonly mermaRepository: Repository<RegistroMerma>,
+    private readonly iaService: IaService,
   ) {}
 
   async getLotesEnRiesgo() {
@@ -139,5 +141,48 @@ export class DashboardService {
         cantidad: parseInt(row.cantidad, 10),
       };
     });
+  }
+
+  async getAnalisisIa(): Promise<{ analisis: string }> {
+    // 1. Obtener total inicial y actual por producto
+    const lotesStats = await this.loteRepository
+      .createQueryBuilder('lote')
+      .innerJoin('lote.producto', 'producto')
+      .select('producto.id', 'id')
+      .addSelect('producto.nombre', 'nombre')
+      .addSelect('SUM(lote.cantidad_inicial)', 'total_inicial')
+      .addSelect('SUM(lote.cantidad_actual)', 'total_actual')
+      .groupBy('producto.id, producto.nombre')
+      .getRawMany<{ id: number; nombre: string; total_inicial: string; total_actual: string }>();
+
+    // 2. Obtener total mermado por producto
+    const mermasStats = await this.mermaRepository
+      .createQueryBuilder('merma')
+      .innerJoin('merma.lote', 'lote')
+      .innerJoin('lote.producto', 'producto')
+      .select('producto.id', 'id')
+      .addSelect('SUM(merma.cantidad_mermada)', 'total_mermado')
+      .groupBy('producto.id')
+      .getRawMany<{ id: number; total_mermado: string }>();
+
+    // 3. Consolidar datos
+    const datosConsolidados = lotesStats.map((lote) => {
+      const merma = mermasStats.find((m) => Number(m.id) === Number(lote.id));
+      const comprado = Number(lote.total_inicial || 0);
+      const mermado = Number(merma?.total_mermado || 0);
+      const tasaPerdida = comprado > 0 ? ((mermado / comprado) * 100).toFixed(1) + '%' : '0%';
+
+      return {
+        producto: lote.nombre,
+        comprado,
+        actual_en_stock: Number(lote.total_actual || 0),
+        mermado,
+        tasa_perdida: tasaPerdida,
+      };
+    });
+
+    // 4. Generar el análisis por medio del servicio de IA
+    const analisis = await this.iaService.generarAnalisis(datosConsolidados);
+    return { analisis };
   }
 }

@@ -53,8 +53,8 @@ export class LotesInventarioService {
       await manager.save(nuevaMerma);
 
       lote.estado = LoteEstado.REVISADO;
-      // Optional: Adjust current quantity if needed, though the primary goal is closing the lot.
-      // lote.cantidad_actual -= cantidad_mermada;
+      // Adjust current quantity to reflect the waste when closing the lot.
+      lote.cantidad_actual -= cantidad_mermada;
       await manager.save(lote);
     });
   }

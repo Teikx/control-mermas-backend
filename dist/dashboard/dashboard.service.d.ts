@@ -1,6 +1,7 @@
 import { Repository } from 'typeorm';
 import { LoteInventario } from '../lotes-inventario/entities/lotes-inventario.entity';
 import { RegistroMerma } from '../registro-mermas/entities/registro-merma.entity';
+import { IaService } from './ia.service';
 export interface EvolucionMes {
     mes: string;
     year: number;
@@ -9,7 +10,8 @@ export interface EvolucionMes {
 export declare class DashboardService {
     private readonly loteRepository;
     private readonly mermaRepository;
-    constructor(loteRepository: Repository<LoteInventario>, mermaRepository: Repository<RegistroMerma>);
+    private readonly iaService;
+    constructor(loteRepository: Repository<LoteInventario>, mermaRepository: Repository<RegistroMerma>, iaService: IaService);
     getLotesEnRiesgo(): Promise<LoteInventario[]>;
     getMermasDelMes(): Promise<{
         total_mermas_mes_actual: number;
@@ -19,4 +21,7 @@ export declare class DashboardService {
         total_mermado: string;
     }[]>;
     getEvolucionMermas(rango?: string): Promise<EvolucionMes[]>;
+    getAnalisisIa(): Promise<{
+        analisis: string;
+    }>;
 }

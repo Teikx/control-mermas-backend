@@ -17,6 +17,8 @@ const productos_module_1 = require("./productos/productos.module");
 const lotes_inventario_module_1 = require("./lotes-inventario/lotes-inventario.module");
 const dashboard_module_1 = require("./dashboard/dashboard.module");
 const usuarios_module_1 = require("./usuarios/usuarios.module");
+const schedule_1 = require("@nestjs/schedule");
+const notificaciones_module_1 = require("./notificaciones/notificaciones.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -45,6 +47,8 @@ exports.AppModule = AppModule = __decorate([
             lotes_inventario_module_1.LotesInventarioModule,
             dashboard_module_1.DashboardModule,
             usuarios_module_1.UsuariosModule,
+            schedule_1.ScheduleModule.forRoot(),
+            notificaciones_module_1.NotificacionesModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService],

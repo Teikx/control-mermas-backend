@@ -46,6 +46,7 @@ let LotesInventarioService = class LotesInventarioService {
             });
             await manager.save(nuevaMerma);
             lote.estado = lotes_inventario_entity_1.LoteEstado.REVISADO;
+            lote.cantidad_actual -= cantidad_mermada;
             await manager.save(lote);
         });
     }

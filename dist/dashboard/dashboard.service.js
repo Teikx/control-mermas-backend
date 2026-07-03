@@ -18,12 +18,15 @@ const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const lotes_inventario_entity_1 = require("../lotes-inventario/entities/lotes-inventario.entity");
 const registro_merma_entity_1 = require("../registro-mermas/entities/registro-merma.entity");
+const ia_service_1 = require("./ia.service");
 let DashboardService = class DashboardService {
     loteRepository;
     mermaRepository;
-    constructor(loteRepository, mermaRepository) {
+    iaService;
+    constructor(loteRepository, mermaRepository, iaService) {
         this.loteRepository = loteRepository;
         this.mermaRepository = mermaRepository;
+        this.iaService = iaService;
     }
     async getLotesEnRiesgo() {
         const today = new Date();
@@ -121,6 +124,40 @@ let DashboardService = class DashboardService {
             };
         });
     }
+    async getAnalisisIa() {
+        const lotesStats = await this.loteRepository
+            .createQueryBuilder('lote')
+            .innerJoin('lote.producto', 'producto')
+            .select('producto.id', 'id')
+            .addSelect('producto.nombre', 'nombre')
+            .addSelect('SUM(lote.cantidad_inicial)', 'total_inicial')
+            .addSelect('SUM(lote.cantidad_actual)', 'total_actual')
+            .groupBy('producto.id, producto.nombre')
+            .getRawMany();
+        const mermasStats = await this.mermaRepository
+            .createQueryBuilder('merma')
+            .innerJoin('merma.lote', 'lote')
+            .innerJoin('lote.producto', 'producto')
+            .select('producto.id', 'id')
+            .addSelect('SUM(merma.cantidad_mermada)', 'total_mermado')
+            .groupBy('producto.id')
+            .getRawMany();
+        const datosConsolidados = lotesStats.map((lote) => {
+            const merma = mermasStats.find((m) => Number(m.id) === Number(lote.id));
+            const comprado = Number(lote.total_inicial || 0);
+            const mermado = Number(merma?.total_mermado || 0);
+            const tasaPerdida = comprado > 0 ? ((mermado / comprado) * 100).toFixed(1) + '%' : '0%';
+            return {
+                producto: lote.nombre,
+                comprado,
+                actual_en_stock: Number(lote.total_actual || 0),
+                mermado,
+                tasa_perdida: tasaPerdida,
+            };
+        });
+        const analisis = await this.iaService.generarAnalisis(datosConsolidados);
+        return { analisis };
+    }
 };
 exports.DashboardService = DashboardService;
 exports.DashboardService = DashboardService = __decorate([
@@ -128,6 +165,7 @@ exports.DashboardService = DashboardService = __decorate([
     __param(0, (0, typeorm_1.InjectRepository)(lotes_inventario_entity_1.LoteInventario)),
     __param(1, (0, typeorm_1.InjectRepository)(registro_merma_entity_1.RegistroMerma)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
-        typeorm_2.Repository])
+        typeorm_2.Repository,
+        ia_service_1.IaService])
 ], DashboardService);
 //# sourceMappingURL=dashboard.service.js.map

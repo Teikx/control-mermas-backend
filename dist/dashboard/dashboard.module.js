@@ -14,6 +14,7 @@ const typeorm_1 = require("@nestjs/typeorm");
 const lotes_inventario_entity_1 = require("../lotes-inventario/entities/lotes-inventario.entity");
 const registro_merma_entity_1 = require("../registro-mermas/entities/registro-merma.entity");
 const producto_entity_1 = require("../productos/entities/producto.entity");
+const ia_service_1 = require("./ia.service");
 let DashboardModule = class DashboardModule {
 };
 exports.DashboardModule = DashboardModule;
@@ -23,7 +24,7 @@ exports.DashboardModule = DashboardModule = __decorate([
             typeorm_1.TypeOrmModule.forFeature([lotes_inventario_entity_1.LoteInventario, registro_merma_entity_1.RegistroMerma, producto_entity_1.Producto]),
         ],
         controllers: [dashboard_controller_1.DashboardController],
-        providers: [dashboard_service_1.DashboardService],
+        providers: [dashboard_service_1.DashboardService, ia_service_1.IaService],
     })
 ], DashboardModule);
 //# sourceMappingURL=dashboard.module.js.map

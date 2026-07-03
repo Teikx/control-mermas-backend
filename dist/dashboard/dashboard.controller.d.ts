@@ -11,4 +11,7 @@ export declare class DashboardController {
         total_mermado: string;
     }[]>;
     getEvolucionMermas(rango: string): Promise<import("./dashboard.service").EvolucionMes[]>;
+    getAnalisisIa(): Promise<{
+        analisis: string;
+    }>;
 }

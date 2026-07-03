@@ -24,4 +24,9 @@ export class DashboardController {
   getEvolucionMermas(@Query('rango') rango: string) {
     return this.dashboardService.getEvolucionMermas(rango);
   }
+
+  @Get('analisis-ia')
+  getAnalisisIa() {
+    return this.dashboardService.getAnalisisIa();
+  }
 }

@@ -32,6 +32,9 @@ let DashboardController = class DashboardController {
     getEvolucionMermas(rango) {
         return this.dashboardService.getEvolucionMermas(rango);
     }
+    getAnalisisIa() {
+        return this.dashboardService.getAnalisisIa();
+    }
 };
 exports.DashboardController = DashboardController;
 __decorate([
@@ -59,6 +62,12 @@ __decorate([
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", void 0)
 ], DashboardController.prototype, "getEvolucionMermas", null);
+__decorate([
+    (0, common_1.Get)('analisis-ia'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], DashboardController.prototype, "getAnalisisIa", null);
 exports.DashboardController = DashboardController = __decorate([
     (0, common_1.Controller)('dashboard'),
     __metadata("design:paramtypes", [dashboard_service_1.DashboardService])

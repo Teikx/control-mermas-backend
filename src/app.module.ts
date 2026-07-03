@@ -8,6 +8,8 @@ import { ProductosModule } from './productos/productos.module';
 import { LotesInventarioModule } from './lotes-inventario/lotes-inventario.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { UsuariosModule } from './usuarios/usuarios.module';
+import { ScheduleModule } from '@nestjs/schedule';
+import { NotificacionesModule } from './notificaciones/notificaciones.module';
 
 @Module({
   imports: [
@@ -33,6 +35,8 @@ import { UsuariosModule } from './usuarios/usuarios.module';
     LotesInventarioModule,
     DashboardModule,
     UsuariosModule,
+    ScheduleModule.forRoot(),
+    NotificacionesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
