@@ -22,12 +22,17 @@ async function seed() {
   }
 
   // Configuración de conexión de base de datos
+  const host = env.DB_HOST || 'localhost';
+  const sslEnv = env.DB_SSL;
+  const useSsl = sslEnv === 'true' || (sslEnv !== 'false' && host !== 'localhost' && host !== '127.0.0.1');
+
   const connectionConfig = {
-    host: env.DB_HOST || 'localhost',
+    host,
     port: parseInt(env.DB_PORT || '3306', 10),
     user: env.DB_USERNAME || 'root',
     password: env.DB_PASSWORD || '1234',
     database: env.DB_DATABASE || 'control_mermas',
+    ssl: useSsl ? { rejectUnauthorized: false } : undefined,
   };
 
   console.log(`Conectando a la base de datos ${connectionConfig.database} en ${connectionConfig.host}:${connectionConfig.port}...`);

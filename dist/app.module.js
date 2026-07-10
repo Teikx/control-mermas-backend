@@ -31,16 +31,22 @@ exports.AppModule = AppModule = __decorate([
             typeorm_1.TypeOrmModule.forRootAsync({
                 imports: [config_1.ConfigModule],
                 inject: [config_1.ConfigService],
-                useFactory: (configService) => ({
-                    type: 'mysql',
-                    host: configService.get('DB_HOST'),
-                    port: configService.get('DB_PORT'),
-                    username: configService.get('DB_USERNAME'),
-                    password: configService.get('DB_PASSWORD'),
-                    database: configService.get('DB_DATABASE'),
-                    entities: [__dirname + '/**/*.entity{.ts,.js}'],
-                    synchronize: false,
-                }),
+                useFactory: (configService) => {
+                    const host = configService.get('DB_HOST') || 'localhost';
+                    const sslEnv = configService.get('DB_SSL');
+                    const useSsl = sslEnv === 'true' || (sslEnv !== 'false' && host !== 'localhost' && host !== '127.0.0.1');
+                    return {
+                        type: 'mysql',
+                        host,
+                        port: configService.get('DB_PORT') || 3306,
+                        username: configService.get('DB_USERNAME'),
+                        password: configService.get('DB_PASSWORD'),
+                        database: configService.get('DB_DATABASE'),
+                        entities: [__dirname + '/**/*.entity{.ts,.js}'],
+                        synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
+                        ssl: useSsl ? { rejectUnauthorized: false } : undefined,
+                    };
+                },
             }),
             auth_module_1.AuthModule,
             productos_module_1.ProductosModule,
