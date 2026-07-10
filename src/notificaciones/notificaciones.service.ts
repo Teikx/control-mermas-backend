@@ -35,14 +35,38 @@ export class NotificacionesService {
     });
   }
 
-  // Se ejecuta todos los días a las 8:00 AM
-  @Cron('0 8 * * *', {
+  // Se ejecuta todos los días a las 22:55 PM (Temporal para pruebas)
+  @Cron('55 22 * * *', {
     name: 'checkMermasDiarias',
     timeZone: 'America/Bogota', // Ajustar zona horaria si es necesario
   })
   async handleCron() {
-    this.logger.debug('Iniciando validación diaria de lotes por vencer...');
-    await this.procesarNotificacionesDiarias();
+    this.logger.log('Iniciando validación diaria de lotes por vencer...');
+    try {
+      await this.procesarNotificacionesDiarias();
+      this.logger.log('Lógica diaria de alertas ejecutada exitosamente.');
+
+      // Ping a Healthchecks.io para registrar ejecución exitosa
+      const pingUrl = this.configService.get<string>('HEALTHCHECKS_PING_URL');
+      if (pingUrl) {
+        await fetch(pingUrl)
+          .then(() => this.logger.log('Ping enviado con éxito a Healthchecks.io'))
+          .catch((err) => this.logger.error('Error al enviar ping a Healthchecks.io:', err));
+      }
+    } catch (error) {
+      this.logger.error('FALLO CRÍTICO en la ejecución del Cron Job de alertas:', error);
+
+      // Integración opcional con Sentry
+      const sentryDsn = this.configService.get<string>('SENTRY_DSN');
+      if (sentryDsn) {
+        try {
+          const Sentry = require('@sentry/node');
+          Sentry.captureException(error);
+        } catch (e) {
+          this.logger.error('Error al capturar excepción en Sentry:', e);
+        }
+      }
+    }
   }
 
   async procesarNotificacionesDiarias() {

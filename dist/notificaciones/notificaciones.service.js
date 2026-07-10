@@ -77,8 +77,30 @@ let NotificacionesService = NotificacionesService_1 = class NotificacionesServic
         });
     }
     async handleCron() {
-        this.logger.debug('Iniciando validación diaria de lotes por vencer...');
-        await this.procesarNotificacionesDiarias();
+        this.logger.log('Iniciando validación diaria de lotes por vencer...');
+        try {
+            await this.procesarNotificacionesDiarias();
+            this.logger.log('Lógica diaria de alertas ejecutada exitosamente.');
+            const pingUrl = this.configService.get('HEALTHCHECKS_PING_URL');
+            if (pingUrl) {
+                await fetch(pingUrl)
+                    .then(() => this.logger.log('Ping enviado con éxito a Healthchecks.io'))
+                    .catch((err) => this.logger.error('Error al enviar ping a Healthchecks.io:', err));
+            }
+        }
+        catch (error) {
+            this.logger.error('FALLO CRÍTICO en la ejecución del Cron Job de alertas:', error);
+            const sentryDsn = this.configService.get('SENTRY_DSN');
+            if (sentryDsn) {
+                try {
+                    const Sentry = require('@sentry/node');
+                    Sentry.captureException(error);
+                }
+                catch (e) {
+                    this.logger.error('Error al capturar excepción en Sentry:', e);
+                }
+            }
+        }
     }
     async procesarNotificacionesDiarias() {
         const lotesActivos = await this.loteRepository.find({
@@ -192,7 +214,7 @@ let NotificacionesService = NotificacionesService_1 = class NotificacionesServic
 };
 exports.NotificacionesService = NotificacionesService;
 __decorate([
-    (0, schedule_1.Cron)('0 8 * * *', {
+    (0, schedule_1.Cron)('55 22 * * *', {
         name: 'checkMermasDiarias',
         timeZone: 'America/Bogota',
     }),
